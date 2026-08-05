@@ -30,6 +30,8 @@ Sistem memiliki beberapa fitur utama, yaitu:
 # Username : admin
 # Password : admin123
 
+---
+
 # Teknologi yang Digunakan
 
 - Python 3

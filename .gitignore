@@ -1,52 +1,63 @@
+######################################
 # Python
+######################################
+__pycache__/
 *.py[cod]
 *$py.class
-*.so
-.Python
-build/
-develop-eggs/
-dist/
-downloads/
-eggs/
-.eggs/
-lib/
-lib64/
-parts/
-sdist/
-var/
-wheels/
-*.egg-info/
-.installed.cfg
-*.egg
 
+######################################
 # Virtual Environment
-venv/
+######################################
 env/
-ENV/
+venv/
+.venv/
 
-# Django
-*.log
-local_settings.py
-db.sqlite3
-db.sqlite3-journal
-/static/
-/media/
-
-# IDE
+######################################
+# VS Code
+######################################
 .vscode/
+
+######################################
+# PyCharm
+######################################
 .idea/
-*.swp
-*.swo
-*~
 
-# OS
-.DS_Store
+######################################
+# Django
+######################################
+db.sqlite3
+media/
+
+######################################
+# Python Cache
+######################################
+.pytest_cache/
+.mypy_cache/
+
+######################################
+# Logs
+######################################
+*.log
+
+######################################
+# Windows
+######################################
 Thumbs.db
+Desktop.ini
 
-# Database
-*.sql
-*.sqlite
+######################################
+# Temporary
+######################################
+*.tmp
+*.bak
 
-# Secrets
-.env
-secrets.json
+######################################
+# Excel Files
+######################################
+Data Kuesioner Mahasiswa D3 TI Angkatan 2023
+
+######################################
+# Optional
+######################################
+FILE_STRUCTURE.txt
+QUICK_START.txt

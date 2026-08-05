@@ -52,9 +52,18 @@ Desktop.ini
 *.bak
 
 ######################################
+# Dataset
+######################################
+2024.xlsx
+2025.xlsx
+Data Kuesioner Mahasiswa D3 TI Angkatan 2023.xlsx
+
+######################################
 # Excel Files
 ######################################
-Data Kuesioner Mahasiswa D3 TI Angkatan 2023
+Data Manual K-Means K=2.xlsx
+Data Manual Clustering K-Means K=3.xlsx
+Data Manual K=2, Validasi Q15.xlsx
 
 ######################################
 # Optional

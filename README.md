@@ -27,8 +27,8 @@ Sistem memiliki beberapa fitur utama, yaitu:
 ---
 
 # Login User
-Username : admin
-Password : admin123
+# Username : admin
+# Password : admin123
 
 # Teknologi yang Digunakan
 

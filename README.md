@@ -98,7 +98,8 @@ Jumlah responden sebanyak **85 mahasiswa**.
 ## 1. Clone Repository
 
 ```bash
-git clone https://github.com/fackngg7/KMeansDashboardTA.git
+git clone https://github.com/fackngg7/Dashboard-KMeans-Capstone.git
+
 ```
 
 Masuk ke folder project

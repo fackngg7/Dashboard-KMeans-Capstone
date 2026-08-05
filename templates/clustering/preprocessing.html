@@ -1,0 +1,566 @@
+{% extends 'base.html' %}
+{% block title %}Dataset Preprocessing{% endblock %}
+
+{% block content %}
+
+<div class="page-header mb-4">
+    <h1 class="fw-bold">
+        <i class="bi bi-gear"></i>
+        Dataset Preprocessing
+    </h1>
+    <p class="text-muted mb-0">
+        Pembentukan dataset siap clustering dari data raw kuesioner mahasiswa.
+    </p>
+</div>
+
+<!-- KONTROL DATASET -->
+<div class="row g-3 mb-4">
+
+    <!-- FORM PILIH DATA RAW -->
+    <div class="col-lg-6">
+
+        <div class="card h-100 shadow-sm">
+
+            <div class="card-header fw-bold">
+                Pilih Data Raw
+            </div>
+
+            <div class="card-body">
+
+                <form method="post">
+
+                    {% csrf_token %}
+
+                    {{ form.as_p }}
+
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-play-circle"></i>
+                        Proses Dataset
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- CATATAN -->
+    <div class="col-lg-6">
+
+        <div class="card h-100 shadow-sm border-info">
+
+            <div class="card-header fw-bold text-info">
+                <i class="bi bi-info-circle"></i>
+                Catatan
+            </div>
+
+            <div class="card-body">
+
+                <p class="mb-0">
+                    Jenis kelamin dan angkatan hanya disimpan sebagai
+                    metadata responden, bukan sebagai fitur analisis clustering.
+                    Atribut Q1 sampai Q14 digunakan sebagai fitur clustering,
+                    sedangkan Q15 digunakan sebagai fitur validasi kepuasan
+                    keseluruhan.
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% if show_results %}
+
+<div class="row">
+
+    <div class="col-12">
+
+        <!-- RINGKASAN DATASET -->
+        <div class="card mb-3">
+            <div class="card-header fw-bold">
+                Ringkasan Dataset
+            </div>
+
+            <div class="card-body">
+                <div class="row text-center g-3">
+
+                    <div class="col-md-4">
+                        <div class="border rounded p-3 bg-light h-100">
+                            <div class="small text-muted">Total Data</div>
+                            <h4 class="fw-bold text-primary mb-0">
+                                {{ preprocessing_info.total_data }}
+                            </h4>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="border rounded p-3 bg-light h-100">
+                            <div class="small text-muted">Fitur Clustering</div>
+                            <h4 class="fw-bold text-success mb-0">
+                                Q1 - Q14
+                            </h4>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="border rounded p-3 bg-light h-100">
+                            <div class="small text-muted">Fitur Validasi</div>
+                            <h4 class="fw-bold text-warning mb-0">
+                                Q15
+                            </h4>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- TAHAPAN PREPROCESSING -->
+        <div class="card mb-3">
+            <div class="card-header fw-bold">
+                Tahapan Preprocessing
+            </div>
+
+            <div class="card-body">
+                <ol class="mb-0">
+                    <li>Seleksi atribut Q1 sampai Q14 sebagai fitur clustering.</li>
+                    <li>Pemisahan Q15 sebagai fitur validasi kepuasan keseluruhan.</li>
+                    <li>Penanganan missing value pada Q1 sampai Q15 menggunakan median.</li>
+                    <li>Standardisasi Q1 sampai Q14 menggunakan StandardScaler.</li>
+                    <li>Jenis kelamin dan angkatan hanya disimpan sebagai metadata responden.</li>
+                </ol>
+            </div>
+        </div>
+
+        <!-- MISSING VALUE -->
+        <div class="card mb-3">
+            <div class="card-header fw-bold">
+                Missing Value
+            </div>
+
+            <div class="card-body">
+                <div class="row">
+
+                    <div class="col-md-6 mb-3">
+                        <div class="border rounded p-3 h-100">
+                            <h6 class="fw-bold">Sebelum Preprocessing</h6>
+
+                            {% for k,v in preprocessing_info.missing_before.items %}
+                                <span class="badge bg-danger me-1 mb-1">
+                                    {{ k }}: {{ v }}
+                                </span>
+                            {% empty %}
+                                <span class="badge bg-success">
+                                    Tidak ada missing value
+                                </span>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <div class="border rounded p-3 h-100">
+                            <h6 class="fw-bold">Sesudah Preprocessing</h6>
+
+                            {% for k,v in preprocessing_info.missing_after.items %}
+                                <span class="badge bg-danger me-1 mb-1">
+                                    {{ k }}: {{ v }}
+                                </span>
+                            {% empty %}
+                                <span class="badge bg-success">
+                                    Tidak ada missing value
+                                </span>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+
+    <!--Catatan Preprocessing-->
+    <div class="card mb-3 shadow-sm border-0">
+
+        <div class="card-header fw-bold d-flex align-items-center gap-2"
+             style="background-color: #f8fbff; color: #2563eb;">
+
+            <i class="bi bi-info-circle-fill"></i>
+            Catatan Preprocessing
+
+        </div>
+
+        <div class="card-body">
+
+            <div class="alert mb-3"
+                 style="
+                    background-color: #eff6ff;
+                    border-left: 5px solid #2563eb;
+                    color: #1f2937;
+                 ">
+
+                <strong>Informasi:</strong><br>
+                Dataset hasil kuesioner diproses dengan memisahkan atribut
+                berdasarkan fungsinya dalam analisis clustering.
+
+            </div>
+
+            <div class="row g-3">
+
+                <div class="col-md-4">
+
+                    <div class="border rounded p-3 h-100 text-center bg-light">
+
+                        <div class="mb-2">
+                            <i class="bi bi-person-vcard fs-4 text-secondary"></i>
+                        </div>
+
+                        <h6 class="fw-bold mb-1">
+                            Metadata
+                        </h6>
+
+                        <span class="badge bg-secondary mb-2">
+                            Jenis Kelamin & Angkatan
+                        </span>
+
+                        <p class="small text-muted mb-0">
+                            Disimpan sebagai informasi responden dan tidak digunakan
+                            dalam perhitungan clustering.
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <div class="col-md-4">
+
+                    <div class="border rounded p-3 h-100 text-center bg-light">
+
+                        <div class="mb-2">
+                            <i class="bi bi-diagram-3 fs-4 text-success"></i>
+                        </div>
+
+                        <h6 class="fw-bold mb-1">
+                            Fitur Clustering
+                        </h6>
+
+                        <span class="badge bg-success mb-2">
+                            Q1 - Q14
+                        </span>
+
+                        <p class="small text-muted mb-0">
+                            Digunakan sebagai atribut utama dalam pembentukan
+                            cluster menggunakan algoritma K-Means.
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <div class="col-md-4">
+
+                    <div class="border rounded p-3 h-100 text-center bg-light">
+
+                        <div class="mb-2">
+                            <i class="bi bi-check-circle fs-4 text-warning"></i>
+                        </div>
+
+                        <h6 class="fw-bold mb-1">
+                            Fitur Validasi
+                        </h6>
+
+                        <span class="badge bg-warning text-dark mb-2">
+                            Q15
+                        </span>
+
+                        <p class="small text-muted mb-0">
+                            Digunakan untuk melihat kepuasan mahasiswa secara
+                            keseluruhan terhadap hasil cluster.
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+    
+    <!-- PREVIEW DATASET -->
+        <div class="card">
+            <div class="card-header fw-bold">
+                Preview Dataset Siap Clustering
+            </div>
+
+            <div class="card-body">
+
+                <div class="table-responsive" style="max-height: 560px; overflow-y: auto;">
+                    <table class="table table-bordered table-striped align-middle">
+
+                        <thead class="table-dark" style="position: sticky; top: 0; z-index: 2;">
+                            <tr>
+                                <th>ID</th>
+                                <th>Q1</th>
+                                <th>Q2</th>
+                                <th>Q3</th>
+                                <th>Q4</th>
+                                <th>Q5</th>
+                                <th>Q6</th>
+                                <th>Q7</th>
+                                <th>Q8</th>
+                                <th>Q9</th>
+                                <th>Q10</th>
+                                <th>Q11</th>
+                                <th>Q12</th>
+                                <th>Q13</th>
+                                <th>Q14</th>
+                                <th>Q15</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for row in preprocessed_data %}
+                            <tr>
+                                <td>{{ row.id }}</td>
+                                <td>{{ row.Q1 }}</td>
+                                <td>{{ row.Q2 }}</td>
+                                <td>{{ row.Q3 }}</td>
+                                <td>{{ row.Q4 }}</td>
+                                <td>{{ row.Q5 }}</td>
+                                <td>{{ row.Q6 }}</td>
+                                <td>{{ row.Q7 }}</td>
+                                <td>{{ row.Q8 }}</td>
+                                <td>{{ row.Q9 }}</td>
+                                <td>{{ row.Q10 }}</td>
+                                <td>{{ row.Q11 }}</td>
+                                <td>{{ row.Q12 }}</td>
+                                <td>{{ row.Q13 }}</td>
+                                <td>{{ row.Q14 }}</td>
+                                <td>{{ row.Q15 }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="16" class="text-center">
+                                    Tidak ada data
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+
+                    </table>
+                </div>
+
+                <small class="text-muted">
+                    Dataset ini menjadi dasar untuk proses penentuan nilai K dan clustering.
+                </small>
+
+            </div>
+        </div>
+
+
+        <!-- ========================================= -->
+        <!-- KETERANGAN ATRIBUT Q1 - Q15 -->
+        <!-- ========================================= -->
+
+        <div class="card mt-4 shadow-sm">
+
+            <div class="card-header fw-bold">
+                <i class="bi bi-list-check"></i>
+                Keterangan Variabel Q1 - Q15 pada Kuesioner
+            </div>
+
+            <div class="card-body">
+
+                <p class="text-muted mb-3">
+                    Tabel berikut menjelaskan makna dari setiap variabel kuesioner
+                    yang digunakan dalam proses analisis. Variabel Q1 sampai Q14
+                    digunakan sebagai fitur clustering, sedangkan Q15 digunakan
+                    sebagai variabel validasi kepuasan keseluruhan.
+                </p>
+
+                <div class="table-responsive">
+
+                    <table class="table table-bordered table-striped align-middle">
+
+                        <thead class="table-dark">
+                            <tr>
+                                <th style="width: 80px;">Kode</th>
+                                <th>Pernyataan Kuesioner</th>
+                                <th style="width: 220px;">Keterangan</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            <tr>
+                                <td class="fw-bold text-center">Q1</td>
+                                <td>Tim Capstone mudah dihubungi saat dibutuhkan</td>
+                                <td class="text-center">
+                                    <span class="badge bg-success">
+                                        Fitur Clustering
+                                    </span>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td class="fw-bold text-center">Q2</td>
+                                <td>Tim Capstone merespon pertanyaan saya dengan cepat</td>
+                                <td class="text-center">
+                                    <span class="badge bg-success">
+                                        Fitur Clustering
+                                    </span>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td class="fw-bold text-center">Q3</td>
+                                <td>Jadwal konseling fleksibel dan sesuai kesepakatan</td>
+                                <td class="text-center">
+                                    <span class="badge bg-success">
+                                        Fitur Clustering
+                                    </span>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td class="fw-bold text-center">Q4</td>
+                                <td>Tim Capstone memberikan arahan yang jelas dan solutif</td>
+                                <td class="text-center">
+                                    <span class="badge bg-success">
+                                        Fitur Clustering
+                                    </span>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td class="fw-bold text-center">Q5</td>
+                                <td>Konseling membantu progres proyek secara nyata</td>
+                                <td class="text-center">
+                                    <span class="badge bg-success">
+                                        Fitur Clustering
+                                    </span>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td class="fw-bold text-center">Q6</td>
+                                <td>Masukan bersifat konstruktif dan dapat ditindaklanjuti</td>
+                                <td class="text-center">
+                                    <span class="badge bg-success">
+                                        Fitur Clustering
+                                    </span>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td class="fw-bold text-center">Q7</td>
+                                <td>Umpan balik / revisi dari tim dibagikan dalam waktu yang jelas dan cepat</td>
+                                <td class="text-center">
+                                    <span class="badge bg-success">
+                                        Fitur Clustering
+                                    </span>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td class="fw-bold text-center">Q8</td>
+                                <td>Tim Capstone menguasai topik project</td>
+                                <td class="text-center">
+                                    <span class="badge bg-success">
+                                        Fitur Clustering
+                                    </span>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td class="fw-bold text-center">Q9</td>
+                                <td>Rekomendasi teknis / metodologis dari Tim Capstone relevan dengan project</td>
+                                <td class="text-center">
+                                    <span class="badge bg-success">
+                                        Fitur Clustering
+                                    </span>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td class="fw-bold text-center">Q10</td>
+                                <td>Komunikasi Tim Capstone terhadap mahasiswa baik dan profesional</td>
+                                <td class="text-center">
+                                    <span class="badge bg-success">
+                                        Fitur Clustering
+                                    </span>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td class="fw-bold text-center">Q11</td>
+                                <td>Tim Capstone mendengarkan dan mempertimbangkan masukan mahasiswa</td>
+                                <td class="text-center">
+                                    <span class="badge bg-success">
+                                        Fitur Clustering
+                                    </span>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td class="fw-bold text-center">Q12</td>
+                                <td>Bagaimana ketepatan arahan terhadap capaian sasaran Capstone Project</td>
+                                <td class="text-center">
+                                    <span class="badge bg-success">
+                                        Fitur Clustering
+                                    </span>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td class="fw-bold text-center">Q13</td>
+                                <td>Tim Capstone memotivasi mahasiswa untuk menyelesaikan tugas tepat waktu</td>
+                                <td class="text-center">
+                                    <span class="badge bg-success">
+                                        Fitur Clustering
+                                    </span>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td class="fw-bold text-center">Q14</td>
+                                <td>Koordinasi antar Tim Capstone berjalan baik</td>
+                                <td class="text-center">
+                                    <span class="badge bg-success">
+                                        Fitur Clustering
+                                    </span>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td class="fw-bold text-center">Q15</td>
+                                <td>Secara keseluruhan saya puas dengan kinerja Dosen / Tim pada Capstone</td>
+                                <td class="text-center">
+                                    <span class="badge bg-warning text-dark">
+                                        Validasi Kepuasan
+                                    </span>
+                                </td>
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+{% endif %}
+
+{% endblock %}

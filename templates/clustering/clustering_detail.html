@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block title %}Detail Clustering{% endblock %}
+{% block content %}
+<h1>Detail Clustering K={{ clustering_result.nilai_k }}</h1>
+<p>Dataset: {{ clustering_result.dataset.nama_file }}</p>
+<p>Silhouette: {{ clustering_result.silhouette_score|default:"-" }}</p>
+<p>Inertia: {{ clustering_result.inertia_value|default:"-" }}</p>
+
+<p>Distribusi Cluster:</p>
+{% for label, count in cluster_distribution.items %}
+    {% if label == 0 %}
+        <span class="badge bg-success">Rendah: {{ count }}</span>
+    {% elif label == 1 %}
+        <span class="badge bg-warning text-dark">Sedang: {{ count }}</span>
+    {% elif label == 2 %}
+        <span class="badge bg-danger">Tinggi: {{ count }}</span>
+    {% else %}
+        <span class="badge bg-secondary">Cluster {{ label }}: {{ count }}</span>
+    {% endif %}
+{% endfor %}
+
+<h5>Contoh Data Cluster (100 pertama)</h5>
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Jenis Kelamin</th>
+            <th>Angkatan</th>
+            <th>Cluster</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for row in cluster_rows %}
+        <tr>
+            <td>{{ row.data_row.id }}</td>
+            <td>{{ row.data_row.jenis_kelamin|default:"-" }}</td>
+            <td>{{ row.data_row.angkatan|default:"-" }}</td>
+            <td>
+                {% if row.cluster_label == 0 %}
+                    <span class="badge bg-success">{{ row.cluster_name }}</span>
+                {% elif row.cluster_label == 1 %}
+                    <span class="badge bg-warning text-dark">{{ row.cluster_name }}</span>
+                {% elif row.cluster_label == 2 %}
+                    <span class="badge bg-danger">{{ row.cluster_name }}</span>
+                {% else %}
+                    <span class="badge bg-secondary">{{ row.cluster_name }}</span>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,659 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load custom_filters %}
+
+{% block title %}
+Interpretasi Hasil
+{% endblock %}
+
+{% block extra_css %}
+<style>
+
+.card{
+    overflow:hidden;
+    border-radius:12px;
+}
+
+.card-header{
+    font-size:.95rem;
+}
+
+.table{
+    font-size:.92rem;
+}
+
+.table td,
+.table th{
+    vertical-align:middle;
+    white-space:normal;
+}
+
+.table-responsive{
+    overflow-x:auto;
+}
+
+.pca-image{
+    max-width:85%;
+    height:auto;
+}
+
+.chart-container{
+    width:100%;
+    height:500px;
+}
+
+.q15-card{
+    min-height:90px;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+}
+
+.cluster-info{
+    row-gap:15px;
+}
+
+@media (max-width:991px){
+    .col-md-8,
+    .col-md-4{
+        margin-bottom:1rem;
+    }
+}
+
+@media (max-width:768px){
+
+    .page-header h1{
+        font-size:1.4rem;
+    }
+
+    .table{
+        font-size:.85rem;
+    }
+
+    .card-body{
+        padding:1rem;
+    }
+
+    .chart-container{
+        height:350px;
+    }
+}
+
+</style>
+{% endblock %}
+{% block content %}
+
+<div class="page-header">
+    <h1>
+        <i class="bi bi-graph-up-arrow"></i>
+        Interpretasi Hasil
+    </h1>
+    <p class="text-muted">
+        Interpretasi hasil clustering dan evaluasi kepuasan mahasiswa.
+    </p>
+</div>
+
+{% if blocked %}
+
+<div class="card shadow-sm border-0 mb-4"
+     style="
+        border-left: 6px solid #f59e0b !important;
+        border-radius: 0.75rem;
+        overflow: hidden;
+     ">
+
+    <div class="card-body p-4">
+
+        <div class="d-flex align-items-start gap-3">
+
+            <div class="d-flex align-items-center justify-content-center"
+                 style="
+                    width: 46px;
+                    height: 46px;
+                    border-radius: 14px;
+                    background-color: #fef3c7;
+                    color: #b45309;
+                    flex-shrink: 0;
+                 ">
+
+                <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+
+            </div>
+
+            <div class="w-100">
+
+                <h5 class="fw-bold mb-2">
+                    Interpretasi Hasil Belum Tersedia
+                </h5>
+
+                {% if reason == 'missing_steps' %}
+
+                    <p class="text-muted mb-3">
+                        Halaman interpretasi hasil hanya dapat ditampilkan setelah seluruh
+                        tahapan analisis selesai dilakukan. Tahapan berikut belum tersedia
+                        atau session-nya sudah kedaluwarsa:
+                    </p>
+
+                    <div class="d-flex flex-wrap gap-2 mb-3">
+
+                        {% for step in missing_steps %}
+
+                            <span class="badge bg-warning text-dark px-3 py-2">
+                                <i class="bi bi-clock-history me-1"></i>
+                                {{ step }}
+                            </span>
+
+                        {% endfor %}
+
+                    </div>
+
+                    <div class="alert alert-warning mb-3"
+                         style="
+                            border-left: 5px solid #f59e0b;
+                            background-color: #fffbeb;
+                         ">
+
+                        Silakan jalankan tahapan analisis secara berurutan mulai dari
+                        <strong>Dataset Preprocessing</strong>,
+                        <strong>Penentuan Nilai K Optimal</strong>,
+                        kemudian <strong>Clustering K-Means</strong>.
+
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-2">
+
+                        <a href="/clustering/preprocessing/"
+                           class="btn btn-outline-warning btn-sm">
+
+                            <i class="bi bi-gear"></i>
+                            Dataset Preprocessing
+
+                        </a>
+
+                        <a href="/clustering/evaluation/"
+                           class="btn btn-outline-success btn-sm">
+
+                            <i class="bi bi-bar-chart-line"></i>
+                            Penentuan Nilai K
+
+                        </a>
+
+                        <a href="/clustering/process/"
+                           class="btn btn-outline-primary btn-sm">
+
+                            <i class="bi bi-diagram-3"></i>
+                            Clustering
+
+                        </a>
+
+                    </div>
+
+                {% elif reason == 'dataset_mismatch' %}
+
+                    <p class="text-muted mb-3">
+                        Data interpretasi tidak dapat ditampilkan karena tahapan
+                        <strong>Dataset Preprocessing</strong>,
+                        <strong>Penentuan Nilai K Optimal</strong>, dan
+                        <strong>Clustering K-Means</strong> tidak menggunakan dataset yang sama.
+                    </p>
+
+                    <div class="alert alert-warning mb-3"
+                         style="
+                            border-left: 5px solid #f59e0b;
+                            background-color: #fffbeb;
+                         ">
+
+                        Silakan ulangi tahapan analisis menggunakan dataset yang sama
+                        agar hasil interpretasi valid dan konsisten.
+
+                    </div>
+
+                    <a href="/clustering/preprocessing/"
+                       class="btn btn-primary btn-sm">
+
+                        <i class="bi bi-arrow-repeat"></i>
+                        Ulangi Tahapan Analisis
+
+                    </a>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% else %}
+
+<div class="row">
+
+    <!-- RINGKASAN CLUSTER -->
+    <div class="col-md-8 mb-3">
+        <div class="card h-100">
+
+            <div class="card-header fw-bold">
+                Ringkasan Cluster
+            </div>
+
+            <div class="card-body">
+
+                <div class="table-responsive">
+                    <table class="table table-bordered table-striped align-middle mb-0">
+
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Cluster</th>
+                                <th>Kategori</th>
+                                <th>Rata-rata Skor</th>
+                                <th>Responden</th>
+                                <th>Persentase</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for cluster, values in cluster_summary.items %}
+                            <tr>
+                                <td>Cluster {{ cluster }}</td>
+                                <td>{{ values|get_item:"Kategori" }}</td>
+                                <td>{{ values|get_item:"Rata-rata Skor" }}</td>
+                                <td>{{ values|get_item:"Jumlah Responden" }}</td>
+                                <td>{{ values|get_item:"Persentase" }}%</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+
+                    </table>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+
+    <!-- VALIDASI Q15 RINGKAS -->
+    <div class="col-md-4 mb-3">
+        <div class="card h-100">
+
+            <div class="card-header fw-bold">
+                Validasi Q15
+            </div>
+
+            <div class="card-body">
+
+                <div class="row g-2">
+
+                    {% for item in q15_cards %}
+
+                    <div class="col-6">
+
+                        <div class="rounded text-center py-2 px-1 q15-card"
+                            style="
+                                background-color: {{ item.bg }};
+                                border: 1px solid {{ item.color }};
+                                border-left: 5px solid {{ item.color }};
+                                color: {{ item.text }};
+                            ">
+
+                            <div class="small fw-bold">
+                                Cluster {{ item.cluster }}
+                            </div>
+
+                            <div class="fw-bold fs-4">
+                                {{ item.nilai }}
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    {% endfor %}
+
+                </div>
+
+                <div class="text-center fw-bold small mt-3"
+                    style="color:#4b5563;">
+                    Q15 Digunakan Sebagai Validasi Kepuasan Kinerja Tim Capstone Project Secara Keseluruhan.
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+<!-- PCA -->
+<div class="card">
+
+    <div class="card-header fw-bold">
+        Visualisasi PCA 2D
+    </div>
+
+    <div class="card-body text-center">
+
+        <img
+            src="data:image/png;base64,{{ pca_plot }}"
+            class="pca-image"
+            alt="Visualisasi PCA 2D">
+
+    </div>
+
+    <div class="alert alert-info mx-3 mb-3">
+
+        <strong>Kesimpulan:</strong><br>
+
+        <small class="text-muted">
+            Visualisasi PCA 2D digunakan untuk memproyeksikan data hasil
+            clustering K-Means ke dalam dua dimensi sehingga persebaran data,
+            posisi centroid, dan pemisahan antar cluster dapat diamati dengan
+            lebih mudah.
+        </small>
+
+    </div>
+
+</div>
+
+
+
+<div class="card mt-3 shadow-sm">
+
+    <div class="card-header fw-bold">
+        Profil Cluster Berdasarkan Centroid
+    </div>
+
+    <div class="card-body">
+
+        <div class="chart-container">
+            <canvas id="centroidChart"></canvas>
+        </div>
+
+        <div class="alert alert-info mx-3 mb-3">
+
+            <strong>Interpretasi:</strong><br>
+
+            Grafik ini menunjukkan profil rata-rata nilai centroid
+            pada setiap atribut (Q1–Q14) untuk masing-masing cluster.
+            Semakin tinggi garis suatu cluster maka semakin tinggi
+            tingkat penilaian responden terhadap atribut tersebut.
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- ========================================= -->
+<!-- PERTANYAAN DOMINAN -->
+<!-- ========================================= -->
+
+<div class="card mt-3 shadow-sm">
+
+    <div class="card-header fw-bold">
+        Pertanyaan Dominan per Cluster
+    </div>
+
+    <div class="card-body">
+
+        {% if top_features %}
+
+        <div class="table-responsive">
+            <table class="table table-bordered table-striped">
+
+            <thead class="table-dark">
+
+                <tr>
+                    <th>Cluster</th>
+                    <th>Pertanyaan Dominan</th>
+                    <th>Nilai</th>
+                    <th>Indikator</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for cluster, obj in top_features.items %}
+
+                    {% for item in obj.data %}
+
+                    <tr>
+
+                        {% if forloop.first %}
+
+                            {% if forloop.parentloop.counter0|divisibleby:2 %}
+                            <td rowspan="{{ obj.jumlah_fitur }}"
+                                class="align-middle text-center fw-bold"
+                                style="
+                                    background-color: #eeeeee !important;
+                                    box-shadow: inset 0 0 0 9999px #eeeeee !important;
+                                ">
+                                Cluster {{ obj.kategori }}
+                            </td>
+                            {% else %}
+                            <td rowspan="{{ obj.jumlah_fitur }}"
+                                class="align-middle text-center fw-bold"
+                                style="
+                                    background-color: #ffffff !important;
+                                    box-shadow: inset 0 0 0 9999px #ffffff !important;
+                                ">
+                                Cluster {{ obj.kategori }}
+                            </td>
+                            {% endif %}
+
+                        {% endif %}
+
+                        <td>
+                            <strong>{{ item.pertanyaan }}</strong>
+                            - {{ item.nama_atribut }}
+                        </td>
+
+                        <td>
+                            {{ item.nilai|floatformat:2 }}
+                        </td>
+
+                        <td>
+                            {{ item.indikator }}
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+        </div>
+
+        {% else %}
+
+        <div class="alert alert-warning">
+            Data pertanyaan dominan belum tersedia.
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+<!-- ========================================= -->
+<!-- INTERPRETASI OTOMATIS -->
+<!-- ========================================= -->
+
+<div class="card mt-3 shadow-sm">
+
+    <div class="card-header fw-bold">
+        Narasi Interpretasi Hasil Clustering
+    </div>
+
+    <div class="card-body">
+
+        {% for card in cards_interpretasi %}
+
+        <div
+            class="card shadow-sm mb-4"
+            style="
+                border-left: 8px solid {{ card.border_color }};
+            ">
+
+            <div class="card-header bg-light">
+
+                <strong>
+                    <i
+                        class="bi bi-{{ card.icon }}"
+                        style="color: {{ card.border_color }};">
+                    </i>
+
+                    Cluster {{ card.kategori }}
+                </strong>
+
+            </div>
+
+            <div class="card-body">
+
+                <div class="row mb-3 cluster-info">
+
+                    <div class="col-md-4">
+
+                        <strong>Jumlah Responden</strong>
+
+                        <br>
+
+                        {{ card.jumlah }} Responden
+                        ({{ card.persentase }}%)
+
+                    </div>
+
+                    <div class="col-md-4">
+
+                        <strong>Rata-rata Skor</strong>
+
+                        <br>
+
+                        {{ card.skor }}
+
+                    </div>
+
+                    <div class="col-md-4">
+
+                        <strong>Nilai Validasi Q15</strong>
+
+                        <br>
+
+                        {{ card.q15 }}
+
+                    </div>
+
+                </div>
+
+                <div
+                    class="alert mb-0"
+                    style="
+                        background-color: {{ card.alert_bg_color }};
+                        border: 1px solid {{ card.border_color }};
+                        border-left: 6px solid {{ card.border_color }};
+                        color: #212529;
+                    "
+                >
+
+                    <strong>Interpretasi :</strong>
+
+                    <br>
+
+                    {{ card.narasi }}
+
+                </div>
+
+            </div> 
+
+        </div> 
+
+        {% endfor %}
+
+    </div> 
+
+</div>
+
+{% endif %}
+
+{% endblock %}
+
+{% block extra_js %}
+
+{% if not blocked %}
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    console.log("SCRIPT JALAN");
+
+    const labels = JSON.parse('{{ centroid_labels|escapejs }}');
+    const datasetsRaw = JSON.parse('{{ centroid_chart|escapejs }}');
+
+    const colorMap = {
+        'Sangat Tinggi': '#166534',
+        'Tinggi': '#22c55e',
+        'Sedang': '#facc15',
+        'Rendah': '#f97316',
+        'Sangat Rendah': '#dc2626'
+    };
+
+    const datasets = datasetsRaw.map(item => ({
+
+        label: item.label,
+        data: item.data,
+        borderColor: colorMap[item.label] || '#6b7280',
+        backgroundColor: colorMap[item.label] || '#6b7280',
+        borderWidth: 3,
+        tension: 0.35,
+        fill: false,
+        pointRadius: 5
+
+    }));
+
+    const ctx = document.getElementById('centroidChart');
+
+    if (!ctx) {
+        console.error("Canvas tidak ditemukan");
+        return;
+    }
+
+    new Chart(ctx, {
+
+        type: 'line',
+
+        data: {
+            labels: labels,
+            datasets: datasets
+        },
+
+        options: {
+
+            responsive: true,
+            maintainAspectRatio: false,
+
+            scales: {
+                y: {
+                    min: 1,
+                    max: 5
+                }
+            }
+
+        }
+
+    });
+
+});
+
+</script>
+
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,184 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Login - Dashboard{% endblock %}
+
+{% block login_content %}
+<div class="login-wrapper">
+
+    <!-- BACKGROUND EFFECT -->
+    <div class="bg-shape"></div>
+
+    <div class="login-card card border-0">
+
+        <div class="card-body p-5">
+
+            <!-- LOGO -->
+            <div class="text-center mb-4">
+                <img src="{% static 'assets/img/logo_it.png' %}" class="logo-ti mb-3">
+                <h4 class="fw-bold mb-1">Dashboard Capstone Project</h4>
+                <small class="text-muted">D3 Teknik Informatika</small>
+            </div>
+
+            <!-- ALERT -->
+            {% if messages %}
+                {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+                {% endfor %}
+            {% endif %}
+
+            <!-- FORM -->
+            <form method="post">
+                {% csrf_token %}
+
+                <!-- USERNAME -->
+                <div class="form-floating mb-3">
+                    <input type="text" class="form-control custom-input" name="username" placeholder="Username" required autofocus>
+                    <label>Username</label>
+                </div>
+
+                <!-- PASSWORD -->
+                <div class="form-floating mb-3 position-relative">
+                    <input type="password" id="password" class="form-control custom-input" name="password" placeholder="Password" required>
+                    <label>Password</label>
+
+                    <span class="toggle-password" onclick="togglePassword()">
+                        <i class="bi bi-eye"></i>
+                    </span>
+                </div>
+
+                <!-- BUTTON -->
+                <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold btn-login">
+                    Login
+                </button>
+            </form>
+
+            <!-- FOOTER -->
+            <div class="text-center mt-4">
+                <small class="text-muted">
+                    Sistem Analitik K-Means
+                </small>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<style>
+
+/* === BACKGROUND === */
+.login-wrapper {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #4e73df, #224abe);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+}
+
+/* SHAPE EFFECT */
+.bg-shape {
+    position: absolute;
+    width: 600px;
+    height: 600px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 50%;
+    top: -150px;
+    right: -150px;
+}
+
+/* === CARD === */
+.login-card {
+    width: 100%;
+    max-width: 400px;
+    border-radius: 20px;
+    background: rgba(255,255,255,0.95);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+    animation: fadeInUp 0.6s ease;
+}
+
+/* LOGO */
+.logo-ti {
+    width: 75px;
+}
+
+/* INPUT */
+.custom-input {
+    border-radius: 12px;
+    border: 1px solid #e0e0e0;
+}
+
+.custom-input:focus {
+    border-color: #4e73df;
+    box-shadow: 0 0 0 3px rgba(78,115,223,0.2);
+}
+
+/* TOGGLE */
+.toggle-password {
+    position: absolute;
+    right: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    cursor: pointer;
+    color: #888;
+}
+
+/* BUTTON */
+.btn-login {
+    border-radius: 12px;
+    background: linear-gradient(135deg, #4e73df, #224abe);
+    border: none;
+    transition: 0.3s;
+}
+
+.btn-login:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+}
+
+/* ANIMATION */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* RESPONSIVE */
+@media(max-width: 576px){
+    .login-card {
+        margin: 20px;
+        padding: 10px;
+    }
+
+    .logo-ti {
+        width: 60px;
+    }
+}
+
+</style>
+
+<script>
+function togglePassword() {
+    const input = document.getElementById("password");
+    const icon = document.querySelector(".toggle-password i");
+
+    if (input.type === "password") {
+        input.type = "text";
+        icon.classList.replace("bi-eye", "bi-eye-slash");
+    } else {
+        input.type = "password";
+        icon.classList.replace("bi-eye-slash", "bi-eye");
+    }
+}
+</script>
+
+{% endblock %}

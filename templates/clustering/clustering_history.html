@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}Riwayat Clustering{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1><i class="bi bi-clock-history"></i> Riwayat Clustering</h1>
+</div>
+<div class="card">
+    <div class="card-body">
+        <table class="table">
+            <thead>
+                <tr><th>Dataset</th><th>K</th><th>Silhouette</th><th>Tanggal</th><th>Aksi</th></tr>
+            </thead>
+            <tbody>
+                {% for result in clustering_results %}
+                <tr>
+                    <td>{{ result.dataset.nama_file }}</td>
+                    <td>{{ result.nilai_k }}</td>
+                    <td>{{ result.silhouette_score|floatformat:4 }}</td>
+                    <td>{{ result.tanggal_proses|date:"d M Y H:i" }}</td>
+                    <td>
+                        <a href="{% url 'clustering:detail' result.pk %}" class="btn btn-sm btn-primary">Detail</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

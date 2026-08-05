@@ -1,0 +1,285 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Dashboard Capstone Project{% endblock %}</title>
+    
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    
+    <style>
+        :root {
+            --primary-color: #4e73df;
+            --light-color: #f8f9fc;
+            --dark-color: #5a5c69;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--light-color);
+        }
+
+        /* ===== SIDEBAR FIXED ===== */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 240px;
+            height: 100vh;
+            overflow-y: auto;
+
+            background: linear-gradient(180deg, var(--primary-color) 10%, #224abe 100%);
+            box-shadow: 0 0.15rem 1.75rem rgba(58, 59, 69, 0.15);
+            z-index: 1000;
+        }
+
+        /* Scrollbar */
+        .sidebar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .sidebar::-webkit-scrollbar-thumb {
+            background: rgba(255,255,255,0.3);
+            border-radius: 10px;
+        }
+
+        .sidebar-brand {
+            padding: 1.5rem;
+            text-align: center;
+            font-weight: 700;
+            color: #fff;
+            text-decoration: none;
+            display: block;
+        }
+
+        .sidebar .nav-link {
+            color: rgba(255,255,255,0.8);
+            padding: 0.9rem 1rem;
+            border-radius: 0.35rem;
+            margin: 0.2rem 0;
+            transition: 0.3s;
+        }
+
+        .sidebar .nav-link:hover,
+        .sidebar .nav-link.active {
+            color: #fff;
+            background: rgba(255,255,255,0.1);
+        }
+
+        /* ===== CONTENT SHIFT ===== */
+        .main-content {
+            margin-left: 240px;
+            width: calc(100% - 240px);
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+            box-sizing: border-box;
+        }
+
+        /* ===== TOPBAR ===== */
+        .topbar {
+            background: #fff;
+            box-shadow: 0 0.15rem 1.75rem rgba(58, 59, 69, 0.15);
+            padding: 1rem 1.5rem;
+            margin-bottom: 1.5rem;
+            border-radius: 0.5rem;
+        }
+
+        /* ===== CARD ===== */
+        .card {
+            border: none;
+            border-radius: 0.6rem;
+            box-shadow: 0 0.15rem 1.75rem rgba(58, 59, 69, 0.15);
+            transition: 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(78,115,223,0.25);
+        }
+
+        .card-header {
+            background: var(--light-color);
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+
+        .page-header {
+            margin-bottom: 2rem;
+            border-bottom: 2px solid #e3e6f0;
+        }
+
+        .page-header h1 {
+            font-size: 1.7rem;
+            font-weight: 700;
+            color: var(--dark-color);
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 768px) {
+
+            .sidebar {
+                width: 200px;
+            }
+
+            .main-content {
+                margin-left: 200px;
+                width: calc(100% - 200px);
+            }
+        }
+
+        @media (max-width: 576px) {
+
+            .sidebar {
+                position: relative;
+                width: 100%;
+                height: auto;
+            }
+
+            .main-content {
+                margin-left: 0;
+                width: 100%;
+                padding: 15px;
+            }
+        }
+
+html,
+body {
+    overflow-x: hidden;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+img,
+canvas {
+    max-width: 100%;
+}
+
+.table-responsive {
+    overflow-x: auto;
+}
+
+.card {
+    overflow: hidden;
+}
+
+.topbar {
+    width: 100%;
+}
+
+    </style>
+
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+
+{% if user.is_authenticated %}
+<div class="d-flex">
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+        <a href="{% url 'dashboard:home' %}" class="sidebar-brand d-flex align-items-center justify-content-center">
+            <img src="{% static 'assets/img/logo_it.png' %}" width="35" class="me-2">
+            Teknik Informatika
+        </a>
+
+        <nav class="nav flex-column px-3 mt-3">
+            <a class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}" href="{% url 'dashboard:home' %}">
+                <i class="bi bi-speedometer2"></i> Dashboard
+            </a>
+
+            <a class="nav-link {% if 'dataset' in request.path %}active{% endif %}" href="{% url 'dataset:list' %}">
+                <i class="bi bi-database"></i> Data Raw
+            </a>
+
+            <a class="nav-link {% if request.resolver_match.url_name == 'preprocessing' %}active{% endif %}" href="{% url 'clustering:preprocessing' %}">
+                <i class="bi bi-gear"></i> Dataset Preprocessing
+            </a>
+
+            <a class="nav-link {% if request.resolver_match.url_name == 'evaluation' %}active{% endif %}" href="{% url 'clustering:evaluation' %}">
+                <i class="bi bi-bar-chart-line"></i> Penentuan Nilai K Optimal
+            </a>
+
+            <a class="nav-link {% if request.resolver_match.url_name == 'process' %}active{% endif %}" href="{% url 'clustering:process' %}">
+                <i class="bi bi-diagram-3"></i> Clustering
+            </a>
+
+            <a class="nav-link"
+            href="{% url 'interpretasi:list' %}">
+                <i class="bi bi-graph-up-arrow"></i>
+                Interpretasi Hasil
+            </a>
+
+            <a class="nav-link {% if 'reports' in request.path %}active{% endif %}" href="{% url 'reports:list' %}">
+                <i class="bi bi-file-earmark-text"></i> Laporan
+            </a>
+        </nav>
+    </div>
+
+    <!-- MAIN -->
+    <div class="main-content">
+
+        <!-- TOPBAR -->
+        <div class="topbar d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">Dashboard Analitik Capstone Project</h5>
+
+            <div class="dropdown">
+                <a class="dropdown-toggle d-flex align-items-center text-dark text-decoration-none"
+                   data-bs-toggle="dropdown">
+
+                    {% if request.user.profile.avatar %}
+                        <img src="{{ request.user.profile.avatar.url }}" class="rounded-circle me-2" width="35" height="35">
+                    {% else %}
+                        <img src="{% static 'assets/img/user.png' %}" class="rounded-circle me-2" width="35">
+                    {% endif %}
+
+                    {{ request.user.username }}
+                </a>
+
+                <ul class="dropdown-menu dropdown-menu-end shadow">
+                    <li><a class="dropdown-item" href="{% url 'dashboard:profile' %}">Profile</a></li>
+                    <li><a class="dropdown-item" href="{% url 'dashboard:edit_profile' %}">Edit Profile</a></li>
+                    <li><a class="dropdown-item" href="{% url 'password_change' %}">Ganti Password</a></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item text-danger" href="{% url 'accounts:logout' %}">Logout</a></li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- MESSAGES -->
+        {% if messages %}
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+                {{ message }}
+                <button class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            {% endfor %}
+        {% endif %}
+
+        <!-- CONTENT -->
+        {% block content %}{% endblock %}
+
+    </div>
+</div>
+
+{% else %}
+{% block login_content %}{% endblock %}
+{% endif %}
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+{% block extra_js %}{% endblock %}
+
+</body>
+</html>

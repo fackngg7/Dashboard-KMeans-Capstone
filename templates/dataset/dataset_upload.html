@@ -1,0 +1,332 @@
+{% extends 'base.html' %}
+
+{% block title %}
+Upload Dataset
+{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+
+    <h1>
+        <i class="bi bi-cloud-upload"></i>
+        Upload Data Raw
+    </h1>
+
+    <p class="text-muted">
+        Upload data raw kuesioner mahasiswa untuk proses clustering K-Means
+    </p>
+
+</div>
+
+<div class="row justify-content-center">
+
+    <div class="col-lg-9">
+
+        <!-- CARD UPLOAD -->
+        <div class="card shadow-sm mb-4">
+
+            <div class="card-header fw-bold">
+                <i class="bi bi-file-earmark-arrow-up"></i>
+                Form Upload Data Raw
+            </div>
+
+            <div class="card-body">
+
+                <form method="post" enctype="multipart/form-data">
+
+                    {% csrf_token %}
+
+                    <div class="mb-3">
+
+                        {{ form.nama_file.label_tag }}
+
+                        {{ form.nama_file }}
+
+                        {% if form.nama_file.errors %}
+                        <div class="text-danger mt-1">
+                            {{ form.nama_file.errors }}
+                        </div>
+                        {% endif %}
+
+                    </div>
+
+                    <div class="mb-3">
+
+                        {{ form.file_csv.label_tag }}
+
+                        {{ form.file_csv }}
+
+                        <div class="form-text">
+
+                            <strong>Format File:</strong>
+                            CSV atau XLSX
+
+                            <br>
+
+                            <strong>Maksimal Ukuran:</strong>
+                            10 MB
+
+                        </div>
+
+                        {% if form.file_csv.errors %}
+                        <div class="text-danger mt-1">
+                            {{ form.file_csv.errors }}
+                        </div>
+                        {% endif %}
+
+                    </div>
+
+                    <div class="d-flex gap-2">
+
+                        <button type="submit"
+                                class="btn btn-primary">
+
+                            <i class="bi bi-upload"></i>
+                            Upload Data Raw
+
+                        </button>
+
+                        <a href="{% url 'dataset:list' %}"
+                           class="btn btn-secondary">
+
+                            <i class="bi bi-arrow-left"></i>
+                            Kembali
+
+                        </a>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+
+        <!-- PENGGUNAAN ATRIBUT -->
+        <div class="card shadow-sm mb-4">
+
+            <div class="card-header fw-bold">
+                <i class="bi bi-diagram-3"></i>
+                Penggunaan Atribut
+            </div>
+
+            <div class="card-body">
+
+                <div class="row">
+
+                    <div class="col-md-4">
+
+                        <div class="border rounded p-3 h-100">
+
+                            <h6 class="text-primary">
+                                Q1 – Q14
+                            </h6>
+
+                            <p class="mb-0">
+                                Digunakan sebagai fitur utama
+                                dalam proses clustering
+                                menggunakan algoritma K-Means.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-md-4">
+
+                        <div class="border rounded p-3 h-100">
+
+                            <h6 class="text-success">
+                                Q15
+                            </h6>
+
+                            <p class="mb-0">
+                                Digunakan sebagai atribut
+                                validasi tingkat kepuasan
+                                mahasiswa secara keseluruhan.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-md-4">
+
+                        <div class="border rounded p-3 h-100">
+
+                            <h6 class="text-warning">
+                                Jenis Kelamin & Angkatan
+                            </h6>
+
+                            <p class="mb-0">
+                                Digunakan sebagai informasi
+                                profil responden dan tidak
+                                ikut dalam proses clustering.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- FORMAT DATASET -->
+        <div class="card shadow-sm mb-4">
+
+            <div class="card-header fw-bold">
+                <i class="bi bi-info-circle"></i>
+                Format Data Raw
+            </div>
+
+            <div class="card-body">
+
+                <ul class="mb-0">
+
+                    <li>
+                        Format file CSV atau XLSX
+                    </li>
+
+                    <li>
+                        Kolom wajib:
+                        Jenis Kelamin, Angkatan,
+                        Q1 sampai Q15
+                    </li>
+
+                    <li>
+                        Kolom opsional:
+                        Timestamp dan Saran
+                    </li>
+
+                    <li>
+                        Skala penilaian Q1–Q15:
+                        Likert 1 sampai 5
+                    </li>
+
+                    <li>
+                        Variasi penulisan jenis kelamin
+                        akan distandarisasi otomatis
+                    </li>
+
+                </ul>
+
+            </div>
+
+        </div>
+
+        <!-- TIPS -->
+        <div class="card shadow-sm mb-4">
+
+            <div class="card-header fw-bold">
+                <i class="bi bi-lightbulb"></i>
+                Tips Upload
+            </div>
+
+            <div class="card-body">
+
+                <ul class="mb-0">
+
+                    <li>
+                        Disarankan menggunakan format XLSX.
+                    </li>
+
+                    <li>
+                        XLSX lebih aman untuk kolom Saran
+                        yang mengandung tanda koma.
+                    </li>
+
+                    <li>
+                        Timestamp dan Saran
+                        akan diabaikan otomatis.
+                    </li>
+
+                    <li>
+                        Pastikan tidak ada kolom Q
+                        yang kosong.
+                    </li>
+
+                </ul>
+
+            </div>
+
+        </div>
+
+        <!-- CONTOH DATASET -->
+        <div class="card shadow-sm">
+
+            <div class="card-header fw-bold">
+                <i class="bi bi-table"></i>
+                Contoh Struktur Data Raw
+            </div>
+
+            <div class="card-body">
+
+                <div class="table-responsive">
+
+                    <table class="table table-bordered table-striped">
+
+                        <thead class="table-dark">
+
+                            <tr>
+                                <th>Timestamp</th>
+                                <th>Jenis Kelamin</th>
+                                <th>Angkatan</th>
+                                <th>Q1</th>
+                                <th>Q2</th>
+                                <th>...</th>
+                                <th>Q15</th>
+                                <th>Saran</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            <tr>
+                                <td>10/30/2025 14:00</td>
+                                <td>Laki-Laki</td>
+                                <td>2023</td>
+                                <td>5</td>
+                                <td>5</td>
+                                <td>...</td>
+                                <td>5</td>
+                                <td>Tidak ada</td>
+                            </tr>
+
+                            <tr>
+                                <td>10/30/2025 14:05</td>
+                                <td>Perempuan</td>
+                                <td>2023</td>
+                                <td>4</td>
+                                <td>4</td>
+                                <td>...</td>
+                                <td>5</td>
+                                <td>Sudah bagus</td>
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <small class="text-muted">
+
+                    Kolom Timestamp dan Saran
+                    tidak digunakan dalam proses clustering.
+
+                </small>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

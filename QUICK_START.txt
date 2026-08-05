@@ -1,0 +1,69 @@
+=================================================================
+QUICK START GUIDE - Dashboard Clustering K-Means
+=================================================================
+
+LANGKAH CEPAT MEMULAI:
+
+1. SETUP VIRTUAL ENVIRONMENT
+   Windows:
+   > python -m venv venv
+   > venv\Scripts\activate
+   
+   Linux/Mac:
+   $ python3 -m venv venv
+   $ source venv/bin/activate
+
+2. INSTALL DEPENDENCIES
+   (venv) > pip install -r requirements.txt
+
+3. SETUP POSTGRESQL DATABASE
+   - Buka PostgreSQL
+   - Buat database: CREATE DATABASE db_ta_clustering;
+   - Edit settings.py (line 67-75): sesuaikan USER dan PASSWORD
+
+4. MIGRASI DATABASE
+   (venv) > python manage.py migrate
+
+5. BUAT SUPERUSER
+   (venv) > python manage.py createsuperuser
+   Username: admin
+   Password: (masukkan password Anda)
+
+6. JALANKAN SERVER
+   (venv) > python manage.py runserver
+
+7. BUKA BROWSER
+   http://127.0.0.1:8000
+
+8. LOGIN DAN UPLOAD DATASET
+   - Login dengan username dan password yang dibuat
+   - Menu Dataset → Upload Dataset
+   - Gunakan file sample_dataset.csv yang tersedia
+
+9. JALANKAN CLUSTERING
+   - Menu Preprocessing → pilih dataset → Proses
+   - Menu Clustering → pilih dataset, K=3 → Run
+   - Lihat hasil di Dashboard
+
+10. EXPORT LAPORAN
+    - Menu Laporan → pilih hasil → Export Excel/PDF
+
+=================================================================
+TROUBLESHOOTING:
+
+Error PostgreSQL Connection:
+- Pastikan PostgreSQL service berjalan
+- Cek password di settings.py
+
+Error Import Module:
+- Pastikan virtual environment sudah diaktifkan
+- Jalankan: pip install -r requirements.txt
+
+Dataset Upload Error:
+- Cek format CSV sesuai contoh
+- Kolom wajib: Jenis Kelamin, Angkatan, Q1-Q15
+
+=================================================================
+SUPPORT:
+Baca README.md untuk dokumentasi lengkap
+=================================================================

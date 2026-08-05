@@ -1,0 +1,682 @@
+{% extends 'base.html' %}
+{% load custom_filters %}
+
+{% block title %}
+Clustering
+{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <h1>
+        <i class="bi bi-diagram-3"></i>
+        K-Means Clustering
+    </h1>
+
+    <p class="text-muted mb-0">
+        Proses clustering dilakukan menggunakan nilai K optimal yang diperoleh dari tahap Penentuan Nilai K Optimal.
+    </p>
+</div>
+
+<!-- ===================================================== -->
+<!-- PARAMETER DAN CATATAN -->
+<!-- ===================================================== -->
+
+<div class="row g-3 mb-4 align-items-center">
+
+    <!-- PARAMETER CLUSTERING -->
+    <div class="col-lg-6">
+
+        <div class="card shadow-sm">
+
+            <div class="card-header fw-bold">
+                <i class="bi bi-sliders"></i>
+                Parameter Clustering
+            </div>
+
+            <div class="card-body">
+
+                <form method="post">
+
+                    {% csrf_token %}
+
+                    {{ form.as_p }}
+
+                    <button
+                        type="submit"
+                        name="use_optimal_k"
+                        value="1"
+                        class="btn w-100 mb-2 d-flex align-items-center justify-content-center gap-2"
+                        style="
+                            background-color: #ecfdf5;
+                            color: #15803d;
+                            border: 1px solid #86efac;
+                            font-weight: 600;
+                            border-radius: 0.5rem;
+                            padding: 0.55rem 0.75rem;
+                            transition: all 0.2s ease;
+                        "
+                        onmouseover="
+                            this.style.backgroundColor='#dcfce7';
+                            this.style.borderColor='#22c55e';
+                            this.style.color='#166534';
+                        "
+                        onmouseout="
+                            this.style.backgroundColor='#ecfdf5';
+                            this.style.borderColor='#86efac';
+                            this.style.color='#15803d';
+                        "
+                    >
+
+                        <span
+                            class="d-flex align-items-center justify-content-center"
+                            style="
+                                width: 24px;
+                                height: 24px;
+                                border-radius: 50%;
+                                background-color: #22c55e;
+                                color: white;
+                                font-size: 0.85rem;
+                            ">
+                            <i class="bi bi-link-45deg"></i>
+                        </span>
+
+                        <span>
+                            Gunakan K Optimal dari Evaluasi
+                        </span>
+
+                    </button>
+
+                    <button
+                        type="submit"
+                        name="run_clustering"
+                        value="1"
+                        class="btn btn-primary w-100">
+
+                        <i class="bi bi-play-circle"></i>
+                        Proses Clustering
+
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- CATATAN -->
+    <div class="col-lg-6">
+
+        <div class="alert mb-0 shadow-sm p-3"
+            style="
+                background-color: #ffffff;
+                border: 1px solid #dbeafe;
+                border-left: 5px solid #0d6efd;
+                border-radius: 0.5rem;
+            ">
+
+            <div class="d-flex align-items-start">
+
+                <div class="me-3 d-flex align-items-center justify-content-center"
+                    style="
+                        width: 34px;
+                        height: 34px;
+                        border-radius: 9px;
+                        background-color: #eff6ff;
+                        color: #0d6efd;
+                        flex-shrink: 0;
+                    ">
+
+                    <i class="bi bi-info-circle-fill"></i>
+
+                </div>
+
+                <div class="w-100">
+
+                    <div class="fw-bold mb-1">
+                        Catatan Clustering
+                    </div>
+
+                    {% if optimal_info %}
+
+                    <p class="text-muted small mb-2">
+                        Nilai K optimal sudah diambil dari hasil evaluasi dan siap digunakan
+                        pada proses clustering K-Means.
+                    </p>
+
+                    <div class="d-flex flex-wrap gap-2 mb-2">
+
+                        <span class="badge bg-success px-3 py-2">
+                            K Optimal = {{ k }}
+                        </span>
+
+                        <span class="badge bg-warning text-dark px-3 py-2">
+                            Elbow K = {{ optimal_elbow_k }}
+                        </span>
+
+                        <span class="badge bg-primary px-3 py-2">
+                            Silhouette = {{ optimal_best_score }}
+                        </span>
+
+                    </div>
+
+                    <div class="small px-3 py-2 rounded text-nowrap"
+                        style="
+                            background-color: #f0fdf4;
+                            border-left: 4px solid #22c55e;
+                            color: #14532d;
+                            line-height: 1.6;
+                            font-size: 0.85rem;
+                            overflow-x: auto;
+                        ">
+
+                        Klik tombol <strong>Proses Clustering</strong> untuk menjalankan K-Means menggunakan <strong>K = {{ k }}</strong>.
+
+                    </div>
+
+                    {% else %}
+
+                    <p class="mb-0 text-muted small">
+                        Sebelum menjalankan clustering, pastikan dataset sudah melalui tahap
+                        <strong>Penentuan Nilai K Optimal</strong>. Nilai K tidak diinput manual,
+                        tetapi diambil dari hasil evaluasi pada dataset yang sama.
+                    </p>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% if selected_dataset and not optimal_info %}
+
+{% endif %}
+
+{% if show_results %}
+
+<div class="row">
+
+    <div class="col-12">
+
+        <!-- ===================================================== -->
+        <!-- RINGKASAN HASIL CLUSTERING -->
+        <!-- ===================================================== -->
+
+        <div class="card mb-3 shadow-sm border-0 overflow-hidden">
+
+            <div class="card-header fw-bold d-flex justify-content-between align-items-center"
+                 style="
+                    background: linear-gradient(135deg, #2563eb, #22c55e);
+                    color: white;
+                    border-bottom: none;
+                 ">
+
+                <div>
+                    <i class="bi bi-check-circle-fill me-2"></i>
+                    Ringkasan Hasil Clustering
+                </div>
+
+                <span class="badge bg-light text-primary">
+                    K-Means Result
+                </span>
+
+            </div>
+
+            <div class="card-body"
+                 style="background-color: #f8fafc;">
+
+                <div class="row text-center g-3">
+
+                    <div class="col-lg-3 col-md-6">
+
+                        <div class="p-3 rounded-3 h-100"
+                             style="
+                                background-color: #ffffff;
+                                border: 1px solid #dcfce7;
+                                border-top: 5px solid #22c55e;
+                                box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+                             ">
+
+                            <div class="small text-muted">
+                                K yang Digunakan
+                            </div>
+
+                            <h3 class="fw-bold text-success mb-0">
+                                K = {{ k }}
+                            </h3>
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-lg-3 col-md-6">
+
+                        <div class="p-3 rounded-3 h-100"
+                             style="
+                                background-color: #ffffff;
+                                border: 1px solid #dbeafe;
+                                border-top: 5px solid #2563eb;
+                                box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+                             ">
+
+                            <div class="small text-muted">
+                                Silhouette Score
+                            </div>
+
+                            <h3 class="fw-bold text-primary mb-0">
+                                {{ silhouette }}
+                            </h3>
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-lg-3 col-md-6">
+
+                        <div class="p-3 rounded-3 h-100"
+                             style="
+                                background-color: #ffffff;
+                                border: 1px solid #bbf7d0;
+                                border-top: 5px solid #16a34a;
+                                box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+                             ">
+
+                            <div class="small text-muted">
+                                Inertia
+                            </div>
+
+                            <h3 class="fw-bold text-success mb-0">
+                                {{ inertia }}
+                            </h3>
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-lg-3 col-md-6">
+
+                        <div class="p-3 rounded-3 h-100"
+                             style="
+                                background-color: #ffffff;
+                                border: 1px solid #fde68a;
+                                border-top: 5px solid #facc15;
+                                box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+                             ">
+
+                            <div class="small text-muted mb-2">
+                                Kandidat K Evaluasi
+                            </div>
+
+                            <div class="d-flex flex-wrap justify-content-center gap-2">
+
+                                {% for k_item in optimal_candidate_k_values %}
+                                    <span class="badge bg-warning text-dark px-2 py-2">
+                                        K = {{ k_item }}
+                                    </span>
+                                {% endfor %}
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="alert alert-success mt-3 mb-0"
+                     style="border-left: 6px solid #22c55e;">
+
+                    Proses clustering dijalankan menggunakan
+                    <strong>K = {{ k }}</strong> yang diperoleh dari hasil Penentuan Nilai K Optimal.
+                    Dengan demikian, jumlah cluster pada tahap ini tidak ditentukan secara manual.
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- ===================================================== -->
+        <!-- RINGKASAN CLUSTER -->
+        <!-- ===================================================== -->
+
+        <div class="card mb-3 shadow-sm">
+
+            <div class="card-header fw-bold">
+                <i class="bi bi-table"></i>
+                Ringkasan Cluster
+            </div>
+
+            <div class="card-body">
+
+                {% if cluster_summary %}
+
+                <div class="table-responsive">
+
+                    <table class="table table-bordered table-striped align-middle">
+
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Cluster</th>
+                                <th>Kategori</th>
+                                <th>Rata-rata Skor</th>
+                                <th>Jumlah Responden</th>
+                                <th>Persentase</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for cluster, values in cluster_summary.items %}
+
+                            <tr>
+                                <td>
+                                    <strong>Cluster {{ cluster }}</strong>
+                                </td>
+
+                                <td>
+                                    {% with kategori=values|get_item:"Kategori" %}
+
+                                        <span class="badge px-3 py-2"
+                                            style="
+                                                background-color: {{ cluster_color_map|get_item:kategori|default:'#6b7280' }};
+                                                color: white;
+                                            ">
+
+                                            {{ kategori }}
+
+                                        </span>
+
+                                    {% endwith %}
+                                </td>
+
+                                <td>
+                                    {{ values|get_item:"Rata-rata Skor" }}
+                                </td>
+
+                                <td>
+                                    {{ values|get_item:"Jumlah Responden" }}
+                                </td>
+
+                                <td>
+                                    {{ values|get_item:"Persentase" }}%
+                                </td>
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                {% else %}
+
+                <div class="alert alert-warning">
+                    Ringkasan cluster belum tersedia.
+                </div>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        <!-- ===================================================== -->
+        <!-- CENTROID AKHIR -->
+        <!-- ===================================================== -->
+
+        <div class="card mb-3 shadow-sm">
+
+            <div class="card-header fw-bold">
+                <i class="bi bi-bullseye"></i>
+                Centroid Akhir Tiap Cluster
+            </div>
+
+            <div class="card-body">
+
+                {% if centroid_table %}
+
+                <div class="table-responsive">
+
+                    <table class="table table-bordered table-striped align-middle">
+
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Atribut</th>
+
+                                {% for cluster, values in cluster_summary.items %}
+                                <th class="text-center">
+                                    Cluster {{ cluster }}
+                                </th>
+                                {% endfor %}
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for row in centroid_table %}
+
+                            <tr>
+                                <td>
+                                    {{ row.feature }}
+                                </td>
+
+                                {% for value in row.values %}
+                                <td class="text-center">
+                                    {{ value }}
+                                </td>
+                                {% endfor %}
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                {% else %}
+
+                <div class="alert alert-warning">
+                    Data centroid belum tersedia.
+                </div>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        <!-- ===================================================== -->
+        <!-- VALIDASI Q15 -->
+        <!-- ===================================================== -->
+
+        <div class="card mb-3 shadow-sm">
+
+            <div class="card-header fw-bold">
+                <i class="bi bi-check2-circle"></i>
+                Validasi Hasil Clustering Menggunakan Q15 - Kepuasan Keseluruhan
+            </div>
+
+            <div class="card-body">
+
+                {% if q15_summary %}
+
+                <div class="table-responsive">
+
+                    <table class="table table-bordered table-striped align-middle">
+
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Cluster</th>
+                                <th>Rata-rata Nilai Q15</th>
+                                <th>Interpretasi</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for cluster, nilai in q15_summary.items %}
+
+                            <tr>
+                                <td>
+                                    <strong>Cluster {{ cluster }}</strong>
+                                </td>
+
+                                <td class="text-center">
+                                    {{ nilai }}
+                                </td>
+
+                                <td>
+                                    {% if nilai >= 4.21 %}
+                                        <span class="badge bg-success">
+                                            Sangat Puas
+                                        </span>
+
+                                    {% elif nilai >= 3.41 %}
+                                        <span class="badge bg-primary">
+                                            Puas
+                                        </span>
+
+                                    {% elif nilai >= 2.61 %}
+                                        <span class="badge bg-warning text-dark">
+                                            Cukup
+                                        </span>
+
+                                    {% else %}
+                                        <span class="badge bg-danger">
+                                            Kurang Puas
+                                        </span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <div class="alert alert-info mt-3 mb-0"
+                     style="border-left: 6px solid #0dcaf0;">
+
+                    <strong>Catatan:</strong><br>
+                    Q15 digunakan sebagai variabel validasi eksternal untuk mengevaluasi
+                    apakah cluster yang terbentuk dari Q1 sampai Q14 memiliki hubungan
+                    yang konsisten dengan tingkat kepuasan umum mahasiswa terhadap Tim
+                    Capstone Project.
+
+                </div>
+
+                {% else %}
+
+                <div class="alert alert-warning">
+                    Data validasi Q15 belum tersedia.
+                </div>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        <!-- ===================================================== -->
+        <!-- DATA HASIL CLUSTERING -->
+        <!-- ===================================================== -->
+
+        <div class="card shadow-sm">
+
+            <div class="card-header fw-bold">
+                <i class="bi bi-database"></i>
+                Data Hasil Clustering
+            </div>
+
+            <div class="card-body">
+
+                {% if cluster_data %}
+
+                <div class="table-responsive" style="max-height:500px; overflow-y:auto;">
+
+                    <table class="table table-bordered table-striped align-middle">
+
+                        <thead
+                            class="table-dark"
+                            style="position:sticky; top:0; z-index:2;">
+
+                            <tr>
+                                <th>ID</th>
+                                <th>Cluster</th>
+                                <th>Kategori</th>
+                                <th>Skor</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            {% for row in cluster_data %}
+
+                            <tr>
+                                <td>
+                                    {{ row.id }}
+                                </td>
+
+                                <td>
+                                    Cluster {{ row.Cluster }}
+                                </td>
+
+                                <td>
+                                    <span
+                                        class="badge"
+                                        style="background-color: {{ row.color }};">
+
+                                        {{ row.Kategori_Kinerja }}
+
+                                    </span>
+                                </td>
+
+                                <td>
+                                    {{ row.Skor_Rata_Rata|floatformat:2 }}
+                                </td>
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                {% else %}
+
+                <div class="alert alert-warning text-center">
+                    Data clustering belum tersedia.
+                </div>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endif %}
+
+{% endblock %}

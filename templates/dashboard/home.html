@@ -1,0 +1,431 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Dashboard - Business Understanding{% endblock %}
+
+{% block content %}
+
+<div class="dashboard-hero mb-4">
+    <div>
+        <span class="hero-badge">
+            Business Understanding
+        </span>
+
+        <h1 class="fw-bold mt-3 mb-2">
+            Dashboard Capstone Project
+        </h1>
+
+        <p class="mb-0">
+            Sistem Analitik Evaluasi Kinerja Tim Capstone Project
+            Menggunakan Algoritma K-Means Clustering
+        </p>
+    </div>
+
+    <div class="hero-icon">
+        <i class="bi bi-diagram-3"></i>
+    </div>
+</div>
+
+<!-- BUSINESS CASE -->
+<div class="card mb-4">
+    <div class="card-header fw-bold">
+        <i class="bi bi-briefcase"></i>
+        Business Case
+    </div>
+
+    <div class="card-body">
+        <p class="mb-0" style="text-align: justify;">
+            Tim Capstone Project memiliki peran penting dalam memberikan pendampingan,
+            arahan, dan konsultasi kepada mahasiswa selama pelaksanaan Capstone Project.
+            Namun, belum tersedia mekanisme evaluasi khusus yang mampu menggambarkan
+            pola penilaian mahasiswa secara objektif dan terstruktur. Oleh karena itu,
+            diperlukan sistem analitik berbasis dashboard untuk mengelompokkan persepsi
+            mahasiswa sehingga hasil evaluasi dapat digunakan sebagai dasar perbaikan
+            layanan pendampingan Capstone Project.
+        </p>
+    </div>
+</div>
+
+<!-- BUSINESS PROBLEM & SOLUTION -->
+<div class="row">
+
+    <div class="col-md-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header fw-bold">
+                <i class="bi bi-exclamation-triangle"></i>
+                Business Problem
+            </div>
+
+            <div class="card-body">
+                <ul class="list-unstyled mb-0">
+                <li class="mb-2">
+                    <i class="bi bi-x-circle text-danger"></i>
+                    Belum tersedia mekanisme evaluasi khusus untuk menilai kinerja Tim Capstone Project berdasarkan persepsi mahasiswa.
+                </li>
+
+                <li class="mb-2">
+                    <i class="bi bi-x-circle text-danger"></i>
+                    Hasil kuesioner belum dikelompokkan untuk melihat pola penilaian mahasiswa terhadap layanan pendampingan.
+                </li>
+
+                <li class="mb-2">
+                    <i class="bi bi-x-circle text-danger"></i>
+                    Program studi belum memiliki gambaran kategori kinerja Tim Capstone Project berdasarkan kemiripan jawaban mahasiswa.
+                </li>
+
+                <li>
+                    <i class="bi bi-x-circle text-danger"></i>
+                    Aspek layanan seperti responsivitas, komunikasi, ketepatan waktu, dan kualitas konsultasi belum dapat diprioritaskan secara terukur.
+                </li>
+            </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header fw-bold">
+                <i class="bi bi-lightbulb"></i>
+                Business Solution
+            </div>
+
+            <div class="card-body">
+                <ul class="list-unstyled mb-0">
+
+                    <li class="mb-2">
+                        <i class="bi bi-check-circle text-success"></i>
+                        Mengelompokkan persepsi mahasiswa terhadap kinerja Tim Capstone Project berdasarkan tingkat kemiripan penilaian.
+                    </li>
+
+                    <li class="mb-2">
+                        <i class="bi bi-check-circle text-success"></i>
+                        Menentukan jumlah cluster optimal menggunakan Elbow Method dan Silhouette Score.
+                    </li>
+
+                    <li class="mb-2">
+                        <i class="bi bi-check-circle text-success"></i>
+                        Menyajikan hasil analisis dalam bentuk dashboard yang informatif dan mudah dipahami.
+                    </li>
+
+                    <li>
+                        <i class="bi bi-check-circle text-success"></i>
+                        Mendukung program studi dalam mengambil keputusan berbasis data untuk meningkatkan kualitas layanan Tim Capstone Project.
+                    </li>
+
+                </ul>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- RESEARCH OBJECTIVE -->
+<div class="card mb-4">
+    <div class="card-header fw-bold">
+        <i class="bi bi-bullseye"></i>
+        Research Objective
+    </div>
+
+    <div class="card-body">
+
+        <div class="mb-3">
+            <span class="badge bg-primary px-3 py-2">
+                Scientific Method (SM)
+            </span>
+            <span class="badge bg-success px-3 py-2">
+                TPP1 - Associate Data Analyst
+            </span>
+        </div>
+
+        <div class="row g-3">
+
+            <div class="col-md-4">
+                <div class="objective-box">
+                    <div class="objective-number">01</div>
+                    <h6 class="fw-bold">Analisis Kuesioner</h6>
+                    <p class="mb-0">
+                        Melakukan analisis terhadap data hasil kuesioner mahasiswa
+                        mengenai kinerja Tim Capstone Project menggunakan algoritma
+                        K-Means Clustering.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="objective-box">
+                    <div class="objective-number">02</div>
+                    <h6 class="fw-bold">Identifikasi Cluster</h6>
+                    <p class="mb-0">
+                        Mengidentifikasi karakteristik dan kategori kinerja Tim
+                        Capstone Project berdasarkan hasil pengelompokan data yang
+                        diperoleh.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="objective-box">
+                    <div class="objective-number">03</div>
+                    <h6 class="fw-bold">Dashboard Django</h6>
+                    <p class="mb-0">
+                        Mengembangkan dashboard berbasis Django untuk menampilkan
+                        hasil analisis dan visualisasi data sebagai sarana pendukung
+                        evaluasi program studi.
+                    </p>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="minor-target mt-3">
+            <strong>Target Minor:</strong>
+            Pengembangan dashboard berbasis Django digunakan untuk mendukung proses
+            visualisasi dan penyajian hasil analisis clustering.
+        </div>
+
+    </div>
+</div>
+
+<!-- DATASET OVERVIEW -->
+<div class="card mb-4">
+    <div class="card-header fw-bold">
+        <i class="bi bi-table"></i>
+        Dataset Overview
+    </div>
+
+    <div class="card-body">
+        <div class="row g-3 text-center">
+
+            <div class="col-md-3 col-6">
+                <div class="info-box">
+                    <i class="bi bi-ui-checks fs-2 text-primary"></i>
+                    <div class="fw-bold mt-2">15 Pertanyaan</div>
+                    <small>Instrumen kuesioner</small>
+                </div>
+            </div>
+
+            <div class="col-md-3 col-6">
+                <div class="info-box">
+                    <i class="bi bi-diagram-2 fs-2 text-success"></i>
+                    <div class="fw-bold mt-2">Q1 - Q14</div>
+                    <small>Atribut clustering</small>
+                </div>
+            </div>
+
+            <div class="col-md-3 col-6">
+                <div class="info-box">
+                    <i class="bi bi-patch-check fs-2 text-warning"></i>
+                    <div class="fw-bold mt-2">Q15</div>
+                    <small>Validasi kepuasan</small>
+                </div>
+            </div>
+
+            <div class="col-md-3 col-6">
+                <div class="info-box">
+                    <i class="bi bi-cpu fs-2 text-info"></i>
+                    <div class="fw-bold mt-2">K-Means</div>
+                    <small>Metode analisis</small>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- WORKFLOW -->
+<div class="card mb-4">
+    <div class="card-header fw-bold">
+        <i class="bi bi-diagram-3"></i>
+        Workflow System
+    </div>
+
+    <div class="card-body">
+        <div class="row text-center g-3">
+
+            <div class="col-md-2 col-6">
+                <div class="flow-box">
+                    <i class="bi bi-database fs-2 text-primary"></i>
+                    <div class="fw-bold mt-2">Data Raw</div>
+                    <small>Upload data mentah</small>
+                </div>
+            </div>
+
+            <div class="col-md-2 col-6">
+                <div class="flow-box">
+                    <i class="bi bi-gear fs-2 text-success"></i>
+                    <div class="fw-bold mt-2">Dataset</div>
+                    <small>Preprocessing data</small>
+                </div>
+            </div>
+
+            <div class="col-md-2 col-6">
+                <div class="flow-box">
+                    <i class="bi bi-bar-chart-line fs-2 text-warning"></i>
+                    <div class="fw-bold mt-2">Nilai K</div>
+                    <small>Menentukan K optimal</small>
+                </div>
+            </div>
+
+            <div class="col-md-2 col-6">
+                <div class="flow-box">
+                    <i class="bi bi-diagram-3 fs-2 text-info"></i>
+                    <div class="fw-bold mt-2">Clustering</div>
+                    <small>Proses K-Means</small>
+                </div>
+            </div>
+
+            <div class="col-md-2 col-6">
+                <div class="flow-box">
+                    <i class="bi bi-graph-up-arrow fs-2 text-danger"></i>
+                    <div class="fw-bold mt-2">Interpretasi</div>
+                    <small>Analisis hasil</small>
+                </div>
+            </div>
+
+            <div class="col-md-2 col-6">
+                <div class="flow-box">
+                    <i class="bi bi-file-earmark-text fs-2 text-secondary"></i>
+                    <div class="fw-bold mt-2">Laporan</div>
+                    <small>Output laporan</small>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.dashboard-hero {
+    background: linear-gradient(135deg, #4e73df, #224abe);
+    color: white;
+    border-radius: 20px;
+    padding: 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 12px 30px rgba(78, 115, 223, 0.35);
+}
+
+.minor-target {
+    background: #f8f9fc;
+    border-left: 5px solid #4e73df;
+    padding: 14px 16px;
+    border-radius: 10px;
+    font-size: 0.95rem;
+}
+
+.hero-badge {
+    background: rgba(255,255,255,0.18);
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.hero-icon {
+    width: 90px;
+    height: 90px;
+    border-radius: 24px;
+    background: rgba(255,255,255,0.18);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3rem;
+}
+
+.card {
+    border: none;
+    border-radius: 18px;
+    box-shadow: 0 8px 22px rgba(58, 59, 69, 0.10);
+    transition: 0.25s ease;
+}
+
+.card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 14px 30px rgba(78, 115, 223, 0.18);
+}
+
+.card-header {
+    background: #ffffff;
+    border-bottom: 1px solid #eef0f6;
+    color: #4e73df;
+    border-radius: 18px 18px 0 0 !important;
+    padding: 15px 20px;
+}
+
+.info-box,
+.flow-box,
+.objective-box,
+.output-box {
+    border: 1px solid #e7eaf3;
+    border-radius: 16px;
+    background: linear-gradient(180deg, #ffffff, #f8f9fc);
+    height: 100%;
+    transition: 0.25s ease;
+}
+
+.info-box,
+.flow-box {
+    padding: 20px 12px;
+}
+
+.objective-box {
+    padding: 20px;
+    border-left: 5px solid #4e73df;
+}
+
+.output-box {
+    padding: 15px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-weight: 600;
+}
+
+.objective-number {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: #eef2ff;
+    color: #4e73df;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    margin-bottom: 12px;
+}
+
+.info-box:hover,
+.flow-box:hover,
+.objective-box:hover,
+.output-box:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 24px rgba(78, 115, 223, 0.16);
+}
+
+ul.list-unstyled li {
+    padding: 8px 0;
+    border-bottom: 1px dashed #e3e6f0;
+}
+
+ul.list-unstyled li:last-child {
+    border-bottom: none;
+}
+
+@media (max-width: 768px) {
+    .dashboard-hero {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 20px;
+    }
+
+    .hero-icon {
+        width: 70px;
+        height: 70px;
+        font-size: 2.3rem;
+    }
+}
+</style>
+{% endblock %}
